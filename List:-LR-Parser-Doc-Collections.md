@@ -3,13 +3,21 @@
 
 - **How to write a compiler in Go: a quick guide**  
   https://www.freecodecamp.org/news/write-a-compiler-in-go-quick-guide-30d2f33ac6e0/  
-  > The only outside package we need is gocc, which will help build the lexer and parser.
+  > The only outside package we need is gocc, which will help build the lexer and parser.  
+
+  ==> https://github.com/LR-parser/go-compiler
+
+- **How to implement case insensitive lexical parser in Golang using gocc?**  
+  https://stackoverflow.com/questions/63477241/how-to-implement-case-insensitive-lexical-parser-in-golang-using-gocc
+  > I need to build a lexical analyzer using Gocc, however no option to ignore case is mentioned in the documentation and I haven't been able to find anything related.
 
 ## Collections
 
 ### 一个s表达式求值器
 
 _**abbreviated** from https://weakptr.site/p/a-s-exp-evaluator/_
+
+==> https://github.com/LR-parser/minilang
 
 2021年 12月 9日
 
