@@ -9,4 +9,7 @@ When I am parsing complex output for really important things, I do not want to m
 
 (I should note that this doesn't make my programs any better; in fact, it sometimes makes them worse, as they die on harmless things. But it makes me more confidant about what they're doing. Sysadmin tools definitely need to adhere to the 'first, do no harm' precept.)
 
+While it's not impossible to write real parsers in `sed`, `awk`, and so on, Yes, people have done amazingly impressive things in `awk` and `sed`, but I'm lazy -- it's too painful and too much work to make me interested.
+
+
 . . .
