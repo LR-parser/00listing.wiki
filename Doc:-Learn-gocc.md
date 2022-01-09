@@ -136,3 +136,94 @@ The generated files are:
 
 ![image](https://user-images.githubusercontent.com/422244/148690520-7b6ad67c-1456-48c9-ae5c-60bd370cd591.png)
 
+.  
+.  
+.  
+***Content skipped. Check the [Learn You a gocc for Great Good](https://github.com/goccmack/gocc/blob/master/doc/gocc_user_guide.pdf) pdf for the skipped details***
+.  
+.  
+.  
+
+## Example: Using an AST
+
+The following example illustrates the use of user-provided action expressions to produce a simple abstract syntax tree (AST) for a list of simple statements.
+
+The code for the example can be found at
+
+	$GOPATH/src/github.com/goccmack/gocc/example/astx
+
+The grammar is in `ast.bnf`:
+
+		<<
+		import "github.com/goccmack/gocc/example/astx/ast"
+		import "github.com/goccmack/gocc/example/astx/token"
+		>>
+		StmtList :
+		      Stmt             << ast.NewStmtList($0) >>
+		    | StmtList Stmt    << ast.AppendStmt($0, $1) >>
+		;
+		Stmt :
+		      id               << ast.NewStmt($T0) >>
+		;
+
+At the top of the grammar is a file header section containing an import statement for the user-provided package,
+
+	github.com/goccmack/gocc/example/astx/ast
+
+The production action expressions will use functions from the package, `ast`.
+
+The start production, `StmtList` returns a tuple: `(ast.StmtList, error)`, as we can see from the code of functions `NewStmtList` and `AppendStmt` in `$GOPATH/src/github.com/goccmack/gocc/example/astx/ast.go`:
+
+		package ast
+		import(
+		    "github.com/goccmack/gocc/example/astx/token"
+		)
+		type (
+		    StmtList	[]Stmt
+		    Stmt 	string
+		)
+		func NewStmtList(stmt interface{}) (StmtList, error) {
+		    return StmtList{stmt.(Stmt)}, nil
+		}
+		func AppendStmt(stmtList, stmt interface{}) (StmtList, error) {
+		    return append(stmtList.(StmtList), stmt.(Stmt)), nil
+		}
+		// stmtList is passed using $T0.
+		func NewStmt(stmtList *token.Token) (Stmt, error) {
+		    return Stmt(stmtList.Lit), nil
+		}
+
+Note the following:
+
+- The attributes of the language symbols in the production are passed to the action expressions as parameters, referred to as `$0, \$1`, ...
+
+- The type of the parameters passed to the action expressions is `interface{}` and must be type asserted by the called function to the expected type.
+
+- The parser will return the result of a successful parse, a `StmtList`, to the calling application as type `interface{}`. The calling application must type assert the returned value to the expected type.
+
+If we run
+
+	go test -v .
+
+from the directory
+
+	$GOPATH/src/github.com/goccmack/gocc/example/astx/
+
+we get the following output:
+
+    > go test -v .
+    === RUN   TestPass
+    input: a b c d e f
+    output: [a b c d e f]
+    --- PASS: TestPass (0.00s)
+    === RUN   TestFail
+    input: a b ; d e f
+    Parsing failed as expected: 
+	Error in S3: INVALID(0,;), Pos(offset=4, line=1, column=5), 
+	expected one of: $ id
+    --- PASS: TestFail (0.00s)
+    PASS
+    ok      github.com/goccmack/gocc/example/astx   0.006s
+
+
+
