@@ -36,3 +36,10 @@ More complex applications, such as compiled languages and advanced protocol mess
 - **CFG** Context Free Grammar 
 - **DFA** Deterministic Finite State Automaton. gocc lexers are DFAs. 
 - **PDA** Pushdown Automaton. gocc parsers are PDA's, and can recognise all deterministically parseable (LR-1) languages.
+
+## Getting started}
+
+1. In your command line run: `go get github.com/goccmack/gocc/` (go get will git clone gocc into GOPATH/src/github.com/goccmack/gocc and run go install)
+1. Test your installation by running `make test` from `$GOPATH/src/github.com/goccmack/gocc`.
+
+
