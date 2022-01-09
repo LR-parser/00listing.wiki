@@ -57,13 +57,11 @@ Here is the high-level design of a user application, which uses a parser generat
 
 - Once created, the lexer and parser objects may be used repeatedly for successive inputs. For each input the lexer must be initialised with the next input text and the parser's `Parse(...)` method called with a reference to the lexer.
 
-- The parser reads a stream of tokens (lexical elements) from the lexer (lexer) by repeatedly calling the lexer interface method, `lexer.Scan()`.
+- The parser reads a stream of tokens (lexical elements) from the lexer (lexer) by repeatedly calling the lexer interface method, `lexer.Scan()`. Each call to `lexer.Scan` returns a pointer to token.Token.
 
 			type Scanner interface {
 			    Scan() (tok *token.Token)
 			}
-
-		Each call to `lexer.Scan` returns a pointer to token.Token.
 
 - The lexer reads a stream of input characters and recognizes the tokens specified in the target grammar. After reaching the end of input it returns the end of input token to every call to `lexer.Scan()`.
 
