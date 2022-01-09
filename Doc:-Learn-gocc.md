@@ -1,4 +1,4 @@
-_abbreviated from [Learn You a gocc for Great Good](https://github.com/goccmack/gocc/blob/master/doc/gocc_user_guide.pdf)_
+_**abbreviated** from [Learn You a gocc for Great Good](https://github.com/goccmack/gocc/blob/master/doc/gocc_user_guide.pdf)_
 
 ## Introduction
 
