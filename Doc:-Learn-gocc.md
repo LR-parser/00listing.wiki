@@ -10,7 +10,7 @@ _abbreviated from [Learn You a gocc for Great Good](https://github.com/goccmack/
 
 - gocc can also be used to generate stand-alone finite state automata for parsing simple regular languages. See for example: see the mail address example.
 
-- gocc supports action expressions, embedded in the input grammar, for the specification of semantic actions. For simple applications action expressions can be used to implement a syntax directed translation directly within the grammar. See the example section of the first example. For more complex applications the action routines can be used to build an abstract syntax tree (AST), which is further processed by later stages of the application.
+- gocc supports action expressions, embedded in the input grammar, for the specification of semantic actions. For simple applications action expressions can be used to implement a syntax directed translation directly within the grammar. See the example section of the [first example](https://github.com/LR-parser/00listing/wiki/Doc:-Learn-gocc#first-example). For more complex applications the action routines can be used to build an abstract syntax tree (AST), which is further processed by later stages of the application.
 
 - gocc has been successfully used to develop a query language compiler; a configuration / control language for a distributed system; parsers for protocol messages specified in ABNF etc.
 
