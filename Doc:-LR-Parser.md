@@ -14,8 +14,12 @@ LR parser is a bottom-up parser for context-free grammar that is very generally 
 ![](https://media.geeksforgeeks.org/wp-content/uploads/20210319225539/PRSR.png)
 
 **Description of LR parser :**  
-The term parser LR(k) parser, here the L refers to the left-to-right scanning, R refers to the rightmost derivation in reverse and k refers to the number of unconsumed "look ahead" input symbols that are used in making parser decisions. Typically, k is 1 and is often omitted. A context-free grammar is called LR (k) if the LR (k) parser exists for it. This first reduces the sequence of tokens to the left. But when we read from above, the derivation order first extends to non-terminal.  
-  
+The term parser LR(k) parser, here 
+
+- the `L` refers to the left-to-right scanning, 
+- `R` refers to the rightmost derivation in reverse and 
+- `k` refers to the number of unconsumed "look ahead" input symbols that are used in making parser decisions. Typically, k is 1 and is often omitted. A context-free grammar is called LR (k) if the LR (k) parser exists for it. This first reduces the sequence of tokens to the left. But when we read from above, the derivation order first extends to non-terminal.  
+
 
 1. The stack is empty, and we are looking to reduce the rule by S'→S$.
 2. Using a "." in the rule represents how many of the rules are already on the stack.
