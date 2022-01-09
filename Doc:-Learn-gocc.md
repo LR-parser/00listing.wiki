@@ -37,9 +37,100 @@ More complex applications, such as compiled languages and advanced protocol mess
 - **DFA** Deterministic Finite State Automaton. gocc lexers are DFAs. 
 - **PDA** Pushdown Automaton. gocc parsers are PDA's, and can recognise all deterministically parseable (LR-1) languages.
 
-## Getting started}
+## Getting started
 
 1. In your command line run: `go get github.com/goccmack/gocc/` (go get will git clone gocc into GOPATH/src/github.com/goccmack/gocc and run go install)
 1. Test your installation by running `make test` from `$GOPATH/src/github.com/goccmack/gocc`.
 
+
+## Create and use a parser with gocc
+
+Here is the high-level design of a user application, which uses a parser generated with gocc.
+
+- The user creates a target grammar conforming to the gocc BNF standard.
+
+- gocc reads the target grammar and generates the components, i.e.: the lexer, parser, token and error packages.
+
+- The user also creates a package called by the compiler to execute semantic actions for each recognised production of the target grammar. The methods of the semantic package provided by the user correspond to the method calls specified in the action expressions of the target grammar.
+
+- The user application initialises a lexer object with the input text. Then it calls the `Parse(...)` method of the parser.
+
+- Once created, the lexer and parser objects may be used repeatedly for successive inputs. For each input the lexer must be initialised with the next input text and the parser's `Parse(...)` method called with a reference to the lexer.
+
+- The parser reads a stream of tokens (lexical elements) from the lexer (lexer) by repeatedly calling the lexer interface method, `lexer.Scan()`.
+
+			type Scanner interface {
+			    Scan() (tok *token.Token)
+			}
+
+		Each call to `lexer.Scan` returns a pointer to token.Token.
+
+- The lexer reads a stream of input characters and recognizes the tokens specified in the target grammar. After reaching the end of input it returns the end of input token to every call to `lexer.Scan()`.
+
+- Whenever the parser recognises the complete body of a production of the target grammar, it calls the function specified in the action expression associated with that production alternative. The parsed symbols of the recognised production are passed as parameters to the action expression. The result of the action expression is placed on the parser's stack as an attribute of the recognised language symbol.
+
+- When the parser recognises the complete start production of the grammar it calls its associated action expression. The result of the action expression is returned to the user application as type `interface{}` together with a `nil` error value.
+
+- If the parser encounters an error in the input it may perform automatic error recovery. If the error is recoverable the parser places all the parsed language symbols associated with the error (completed productions as well as tokens) in a symbol of type `*errors.Error` and places this symbol on the parser stack. The parser then discards input tokens until it encounters an input token which may validly follow the recovered production and parsing continues normally. When error recovery is specified the user application must handle the error symbols which it may receive as attributes in calls to action expressions, or which may be returned as a top-level result of the parse to the calling application.
+
+- If the parser encounters an irrecoverable error it returns a non-`nil` error value together with an **indeterminate** parse result.
+
+## First example
+
+This example shows how action expressions in the BNF can be used to implement a syntax directed translation scheme without the need for further user provided packages, such as AST.
+
+The source code of the following example can be found at
+
+	$GOPATH/src/github.com/goccmack/gocc/example/calc
+
+The grammar implements the simple desktop calculator described in Dragon Book. The generated code is both a parser and an interpreter for the calculator.
+
+The following files are provided by the user:
+
+		calc.bnf	calc_test.go
+
+- `calc.bnf` contains the grammar for this example.
+
+- `calc_test.go` will be used to execute the generated code. It represents the user application.
+
+
+### Step 1: generate code
+
+To generate code we run gocc from the directory containing `calc.bnf` with the following command:
+
+		gocc calc.bnf
+
+After running gocc we see that the directory structure now contains the following files:
+
+			> ls -R
+			LR1_sets.txt	calc_test.go	first.txt	lexer_sets.txt	token
+			calc.bnf	errors		lexer		parser		util
+			./errors:
+			errors.go
+			./lexer:
+			acttab.go		lexer.go		transitiontable.go
+			./parser:
+			action.go		actiontable.go		gototable.go		parser.go		productionstable.go
+			./token:
+			token.go
+			./util:
+			litconv.go	rune.go
+
+The generated files are:
+
+- [LR1_sets.txt and first.txt]() Files containing information about the parser table generation process. They are useful for debugging the parser.
+
+- [lexer_sets.txt]() File containing information about the lexer generation process. It us useful for debugging the lexer.
+
+- [errors/errors.go]() Declares `type Error`, which is used during automatic recovery from errors in the input.
+
+- [lexer/]() Contains the files generated for the lexer.
+
+- [parser/]() Contains the files generated for the parser. The interpreter code is embedded within `parser/productionstable.go`.
+
+- [token/token.go]() Contains the declaration of the tokens of the grammar.
+
+- [util/litconv.go]() Contains functions to convert a token literal to a value, e.g.: `int64` or rune.
+
+- [util/rune.go]() Contains func() RuneToString, which is used by debug code in the lexer.
 
