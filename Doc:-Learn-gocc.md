@@ -136,6 +136,8 @@ The generated files are:
 
 ![image](https://user-images.githubusercontent.com/422244/148690520-7b6ad67c-1456-48c9-ae5c-60bd370cd591.png)
 
+## Skipped contents
+
 .  
 .  
 .  
@@ -224,6 +226,16 @@ we get the following output:
     --- PASS: TestFail (0.00s)
     PASS
     ok      github.com/goccmack/gocc/example/astx   0.006s
+
+## Skipped contents
+
+.  
+.  
+.  
+***Content skipped. Check the [Learn You a gocc for Great Good](https://github.com/goccmack/gocc/blob/master/doc/gocc_user_guide.pdf) pdf for the skipped details***
+.  
+.  
+.  
 
 
 
