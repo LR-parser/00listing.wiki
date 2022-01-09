@@ -6,7 +6,9 @@ https://www.geeksforgeeks.org/lr-parser/
 In this article, we will discuss LR parser, and it's overview and then will discuss the algorithm. Also, we will discuss the parsing table and LR parser working diagram. Let's discuss it one by one.
 
 [**LR**](https://www.geeksforgeeks.org/difference-between-ll-and-lr-parser/)[**parser**](https://www.geeksforgeeks.org/types-of-parsers-in-compiler-design/)**:**  
-LR parser is a bottom-up parser for context-free grammar that is very generally used by computer programming language compiler and other associated tools. LR parser reads their input from left to right and produces a right-most derivation. It is called a Bottom-up parser because it attempts to reduce the top-level grammar productions by building up from the leaves. LR parsers are the most powerful parser of all deterministic parsers in practice.
+LR parser is a bottom-up parser for context-free grammar that is very generally used by computer programming language compiler and other associated tools. LR parser reads their input from left to right and produces a right-most derivation. It is called a Bottom-up parser because it attempts to reduce the top-level grammar productions by building up from the leaves. 
+
+**_LR parsers are the most powerful parser of all deterministic parsers in practice_**.
 
   
 ![](https://media.geeksforgeeks.org/wp-content/uploads/20210319225539/PRSR.png)
