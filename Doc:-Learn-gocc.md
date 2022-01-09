@@ -237,5 +237,241 @@ we get the following output:
 .  
 .  
 
+## gocc syntax
+
+A gocc source file contains UTF-8 encoded Unicode text.
+
+c-style block and line comments are allowed in the source code. All comments are suppressed by the lexer.
+
+In the following BNF `!comment` means that `comment` is a token, which is recognised and suppressed by the lexer -- it is not seen by the parser.
+
+    !comment : _lineComment | _blockComment ;
+    _lineComment : '/' '/' {.} '\n' ;
+    _blockComment : '/' '*' {. | '*'} '*' '/' ;
+
+gocc source code consists of a sequence of tokens separated by white space. The white space characters are:
+
+|  Character |  Unicode value |  go char literal |
+| --- | --- | --- |
+| space	| 0x20 | `' '`  |
+| horizontal tab | 0x09 | `'\t'`  |
+| newline | 0x0a | `'\n'`  |
+| carriage return | 0x0d | `'\r'`  |
+
+White space is suppressed by the lexer.
+
+`!whitespace : ' ' | '\t' | '\n' | '\r' ;`
+
+
+
+A gocc source file must contain at least one of a lexical part or a syntax part.
+
+    Grammar
+	: LexicalPart SyntaxPart
+	| LexicalPart
+	| SyntaxPart
+	;
+
+The lexical part is a sequence of lexical productions.
+
+    LexicalPart
+        : LexProductions
+        ;
+
+    LexProductions
+        : LexProduction
+        | LexProductions LexProduction
+        ;
+
+Each lexical production is token definition or a regular definition or an ignored token definition. Token identifiers start with a lower case character in the range `'a'-'z'`, regular definition identifiers start with `'_'` and ignored token identifiers start with `'!'`.
+
+Regular definitions are used as building blocks for other regular definitions, token definitions and ignored token definitions. Regular definitions may not be mutually or self recursive.
+
+Token definitions define the tokens that are recognised by the lexer and passed to the parser.
+
+Ignored token definitions define tokens that are recognised by the lexer but suppressed so that the parser never sees them. Comments and the white space separating tokens are examples of ignored tokens.
+
+    LexProduction
+	: tokId ":" LexPattern ";"         // token definition
+	| regDefId ":" LexPattern ";"      // regular definition
+	| ignoredTokId ":" LexPattern ";"  // ignored token defition
+	;
+
+Token identifiers start with a lowercase letter in the range `'a'-'z'`.
+
+    tokId : _tokId ;
+    _tokId : _lowcase {_id_char} ;
+    _lowcase : 'a'-'z' ;
+    _id_char : _upcase | _lowcase | '_' | _digit ;
+    _upcase : 'A'-'Z' ;
+    _digit : '0'-'9' ;
+
+Regular definition identifiers start with `'_'`.
+
+`regDefId : '_' {_id_char} ;`
+
+Ignored token identifiers start with `'!'`
+
+`ignoredTokId : '!' _tokId ;`
+
+A lexical pattern is one or more alternatives, each consisting of a sequence of terms.
+
+    LexPattern
+	: LexAlt
+	| LexPattern "|" LexAlt
+	;
+    LexAlt
+	: LexTerm
+	| LexAlt LexTerm
+	;
+
+A lexical term can be one of:
+
+- `.` : Match any UTF-8 rune. This match is only applied after all more specific terms have been matched. 
+- `char_lit` : A specific character literal, e.g.: `'a'`. 
+- `char_lit "-" char_lit` : An inclusive range, e.g.: `'a'-'z'` 
+- `regDefId` : the identifier of a regular definition production in the BNF 
+- `"[" LexPattern "]"` : An optional lexical pattern 
+- `"{" LexPattern "}"` : Zero or more instances of a lexical pattern 
+- `"(" LexPattern ")"` : A grouped lexical pattern, e.g.: `'a' | 'b'` 
+
+i.e.:
+
+    LexTerm
+	: "."
+	| char_lit
+	| char_lit "-" char_lit
+	| regDefId
+	| "[" LexPattern "]"
+	| "{" LexPattern "}"
+	| "(" LexPattern ")"
+	;
+
+Character literals are specified as a valid Unicode or byte value, enclosed in single quotes:
+
+    char_lit
+        : '\'' (_unicode_value | _byte_value) '\''
+        ;
+
+A Unicode character may be specified as a character literal (e.g.: `'a'`), a Unicode value or an escaped character.
+
+    _unicode_value
+	: .                   // Any UTF-8 character literal
+	| _little_u_value
+	| _big_u_value
+	| _escaped_char
+	;
+    _byte_value
+	: _octal_byte_value
+	| _hex_byte_value
+	;
+    _little_u_value
+	: '\\' 'u' _hex_digit _hex_digit _hex_digit _hex_digit
+	;
+    _big_u_value
+	: '\\' 'U' _hex_digit _hex_digit _hex_digit _hex_digit
+		   _hex_digit _hex_digit _hex_digit _hex_digit
+	;
+    _escaped_char
+	: '\\' ( 'a' | 'b' | 'f' | 'n' | 'r' | 't' | 'v' | '\\' | '\'' | '"' )
+	;
+    _octal_byte_value
+	: '\\' _octal_digit _octal_digit _octal_digit
+	;
+    _hex_byte_value
+	: '\\' 'x' _hex_digit _hex_digit
+	;
+    _octal_digit
+	: '0' - '7'
+	;
+    _hex_digit
+	: '0' - '9'
+	| 'A' - 'F'
+	| 'a' - 'f'
+	;
+
+The syntax part may start with an optional file header, followed by a sequence of syntax productions. The file header is textually included in the generated parser file, `productiontable.go`, and is used to declare imports, constants, types and functions required by the action expressions of the productions.
+
+    SyntaxPart
+	: FileHeader SyntaxProdList
+	| SyntaxProdList
+	;
+    FileHeader
+	: g_sdt_lit
+	;
+    SyntaxProdList
+	: SyntaxProduction
+	| SyntaxProdList SyntaxProduction
+	;
+
+Syntax productions define a context free language and may be mutually and self recursive. Left recursion is preferable to right recursion in LR grammar productions, as this leads to less stack activity during parsing. A syntax production starts with an identifier, followed by `":"` and one or more alternative bodies, which are separated by `"|"`.
+
+Syntax production identifiers start with an upper case character in the range `'A'-'Z'`.
+
+    SyntaxProduction
+	: prodId ":" Alternatives ";"
+	;
+    prodId
+	: _upcase {_id_char}
+	;
+    Alternatives
+	: SyntaxBody
+	| Alternatives "|" SyntaxBody
+	;
+
+A syntax body is a sequence of syntax symbols, optionally followed by an action literal. If a syntax body starts with the keyword, `error`, it indicates that the parser may accept an error in the input of the production and continue parsing if it is able to recover from the error.
+
+A syntax body may also be empty, indicated by the reserved word, `empty`. This allows you to write productions with optional elements, such as:
+
+    A : B "c";
+    B : "b" | empty;
+
+This grammar will match strings, `b c` or `c`.
+
+    SyntaxBody
+	: Symbols
+	| Symbols g_sdt_lit
+	| "error"
+	| "error" Symbols
+	| "error" Symbols g_sdt_lit
+	| "empty"
+	;
+    Symbols
+	: Symbol
+	| Symbols Symbol
+	;
+
+An action literal is any string of characters enclosed in `"<<"` `">>"`. The contents of the action literal is invoke as an expression when the associated production body has been recognised by the parser. The action expression must return a tuple of type ` (interface{}, error)`. If the second parameter is not `nil` the parser terminates and returns the error to its caller. If the second parameter is `nil` the parser associates first parameter with the recognise syntax production as its attribute.
+
+    g_sdt_lit
+        : '<' '<' . {.} '>' '>'
+        ;
+
+gocc recognises the following terminal syntax symbols:
+
+- `prodId` : The identifier of a syntax production defined in the grammar. 
+- `tokId` : The identifier of lexical production defined in the grammar. 
+- `string_lit` : A string literal value, e.g.: `"a string"` 
+
+    Symbol
+	: prodId
+	| tokId
+	| string_lit
+	;
+
+A string literal can be any valid go raw string (e.g.: ``a raw string``) or interpreted string (e.g.: `"an interpreted string"`).
+
+    string_lit
+	: _raw_string
+	| _interpreted_string
+	;
+    _raw_string
+	: '`' {.} '`'
+	;
+    _interpreted_string
+	: '"' { _unicode_value | _byte_value } '"'
+	;
+
+
 
 
