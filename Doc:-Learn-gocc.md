@@ -30,3 +30,9 @@ More complex applications, such as compiled languages and advanced protocol mess
 - The implications of grammars that generate languages outside the class of context free languages;
 - Compiler design.
 
+## Definition of terms
+
+- **AST** Abstract syntax tree
+- **CFG** Context Free Grammar 
+- **DFA** Deterministic Finite State Automaton. gocc lexers are DFAs. 
+- **PDA** Pushdown Automaton. gocc parsers are PDA's, and can recognise all deterministically parseable (LR-1) languages.
