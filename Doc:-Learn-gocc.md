@@ -134,3 +134,5 @@ The generated files are:
 
 - [util/rune.go]() Contains func() RuneToString, which is used by debug code in the lexer.
 
+![image](https://user-images.githubusercontent.com/422244/148690520-7b6ad67c-1456-48c9-ae5c-60bd370cd591.png)
+
