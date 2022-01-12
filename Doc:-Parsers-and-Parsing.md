@@ -142,9 +142,20 @@ To derive a parser from a context-free grammar written in EBNF style:
 >
 >       X = ε | E
 >
->   (We can convert `X = A [ E ] B.` to `X = A E B | A B.`)
+>   (We can convert `X = A [ E ] B` to `X = A E B | A B`)
 >
 > * Convert every group `( E )` to a fresh non-terminal `X` and add
 >
 >       X = E
 
+
+### About this document ...
+
+[**LaTeX**2HTML](http://www-dsed.llnl.gov/files/programs/unix/latex2html/manual/) translator Version 97.1 (release) (July 13th, 1997)
+
+Copyright (c) 1993, 1994, 1995, 1996, 1997, [Nikos Drakos](http://cbl.leeds.ac.uk/nikos/personal.html), Computer Based Learning Unit, University of Leeds.
+
+The command line arguments were:  
+**latex2html** -dir /home/czenger/lecture/parsing /home/czenger/lecture/parsing.htex.
+
+The translation was initiated by Christoph Zenger on 4/6/2000
