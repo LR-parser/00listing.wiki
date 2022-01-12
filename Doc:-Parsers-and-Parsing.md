@@ -118,3 +118,33 @@ _collected from http://lampwww.epfl.ch/teaching/archive/compilation-ssc/2000/par
 
 Mixtures are possible. Some commercial compilers use recursive descent, with operator precedence for expressions to get rid of deep recursion.
 
+### Deriving a Parser from EBNF
+
+To derive a parser from a context-free grammar written in EBNF style:
+
+* Introduce one function void A() for each non-terminal A
+* The task of A() is to recognize sub-sentences derived from A, or issue an error if no A was found.
+* Translate all regular expressions on the right-hand-side of productions as before, but
+  * every occurrence of a non-terminal B maps to B()
+  * Recursion in the grammar translates naturally to recursion in the parser.
+* This technique of writing parsers is called parsing by _recursive descent_ or _predictive parsing_ .
+
+
+### From EBNF to BNF
+
+> For building parsers (especially bottom-up) a BNF grammar is often better, than EBNF. But it's easy to convert an EBNF Grammar to BNF:
+>
+> * Convert every repetition `{ E }` to a fresh non-terminal `X` and add
+>
+>       X = ε | X E
+>
+> * Convert every option `[ E ]` to a fresh non-terminal `X` and add
+>
+>       X = ε | E
+>
+>   (We can convert `X = A [ E ] B.` to `X = A E B | A B.`)
+>
+> * Convert every group `( E )` to a fresh non-terminal `X` and add
+>
+>       X = E
+
